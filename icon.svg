@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Session Lens">
+  <defs>
+    <linearGradient id="lens" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5B8CFF"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0F172A"/>
+  <path d="M14 19.5A5.5 5.5 0 0 1 19.5 14h25A5.5 5.5 0 0 1 50 19.5v17a5.5 5.5 0 0 1-5.5 5.5H31l-8.5 8v-8h-3A5.5 5.5 0 0 1 14 36.5v-17Z" fill="url(#lens)" opacity=".94"/>
+  <path d="M21 24h22M21 31h14" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".92"/>
+  <circle cx="43" cy="43" r="9.5" fill="#0F172A" stroke="#fff" stroke-width="3"/>
+  <path d="m50 50 6.5 6.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "title": "会话透镜",
+    "description": "跨工作区、含归档会话的全量全文检索；SQLite FTS5 持久索引、中文子串、模糊匹配、命中精确定位。",
+    "detail": "在右侧栏打开「会话透镜」，搜索所有历史会话的用户消息、AI 回复、思考与工具结果。支持全部 / 未归档 / 仅归档筛选，模糊匹配，双击命中直接跳到对应轮次；切换会话后面板会保持打开。"
+  },
+  "panel": {
+    "title": "会话透镜",
+    "searchPlaceholder": "搜索全部会话里的原文…",
+    "empty": "输入文字开始搜索",
+    "searching": "搜索中…",
+    "noResults": "没有找到匹配内容",
+    "fuzzyBadge": "已使用模糊匹配",
+    "archiveAll": "全部",
+    "archiveExclude": "未归档",
+    "archiveOnly": "仅归档",
+    "fuzzy": "模糊",
+    "openHint": "双击打开该会话并滚到对应轮次；归档会话会自动恢复。",
+    "closeHint": "关闭面板会停止跟随当前会话。"
+  }
+}
