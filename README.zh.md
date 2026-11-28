@@ -14,18 +14,18 @@ DSH 自带的 `session-query-sqlite` 使用 FTS5 `unicode61` 分词，连续中�
 
 - 🗂️ **全部会话**：已归档 + 未归档，支持「全部 / 未归档 / 仅归档」筛选
 - 🌍 **全部工作区**：读取 `$DSH_HOME/sessions/**/session.v*.jsonl.zstd`
-- 💬 **默认搜用户 + AI 回复**：可选思考、工具调用、工具结果、标题
+- 💬 **默认搜用户消息 + AI 回复**：思考、工具调用、工具结果、标题为可选筛选
 - 🈶 **中文子串**：FTS5 `trigram` 支持 ≥3 字子串；1–2 个字回退 `instr()` 扫描原文，也能搜
 - 🧩 **模糊模式**：精确/分段无结果时，按窗口内子序列做容错匹配
 - 🎯 **精确定位**：打开会话并滚动到命中轮次/消息；已归档会话自动先恢复再打开
-- ⚡ **增量索引**：按 `(mtime, size)` 只重建变化的日志，另有手动重建按钮
-- 📌 **跨会话侧栏**：双击命中后再切换会话，会话透镜面板仍保持打开
+- ⚡ **增量索引**：按 `(mtime, size)` 只重建变化的日志，另有手动重建接口（`/session-lens/api/rebuild`）
+- 📌 **跨会话侧栏**：手动打开会话透镜后，切换会话仍保持打开；手动关闭右侧栏或「会话透镜」标签页后停止跟随
 
 ## 🤖 一句话让 Agent 安装
 
-把下面这句话发给任意有终端权限的 Agent：
+复制下面的安装指令，交给任意可执行终端命令的 Agent：
 
-> 请帮我安装 DSH 插件「会话透镜」：把 `https://github.com/huihut/dsh-session-lens.git` 克隆到 `~/dsh-session-lens`，运行 `dsh plugin --profile desktop add ~/dsh-session-lens`，安装完成后提醒我重启 DSH Desktop。
+> 请帮我为 DSH 安装「会话透镜」插件：将 `https://github.com/huihut/dsh-session-lens.git` 克隆到 `~/dsh-session-lens`，然后执行 `dsh plugin --profile desktop add ~/dsh-session-lens`；安装完成后提醒我重启 DSH Desktop。
 
 Agent 会完成克隆与插件注册；重启 DSH Desktop 后生效。之后从右侧栏打开「会话透镜」，或点会话标题栏的搜索按钮。
 
@@ -51,7 +51,7 @@ dsh plugin --profile desktop add ~/dsh-session-lens
 2. 输入关键词，结果按会话分组，显示工作区路径、角色、轮次和片段。
 3. 按「全部 / 未归档 / 仅归档」、角色筛选，或打开「模糊」。
 4. 双击命中：打开会话并滚动到对应轮次；归档会话会自动恢复。
-5. 切换其他会话，面板会保持打开（插件记住你的跟随选择）。
+5. 手动打开会话透镜后，切换会话仍会保持；关闭右侧栏或「会话透镜」标签页后停止跟随。
 
 模型也可以调用 `session_lens_search` 工具，参数：`query`、`roles`、`archived`、`session`、`limit`、`context`、`fuzzy`。
 
@@ -73,7 +73,7 @@ $DSH_HOME/sessions/**/session.v*.jsonl.zstd
   session_lens_search       ──►  Agent
 ```
 
-索引是增量的：`(mtime, size)` 未变化的日志会跳过。删除 SQLite 文件是安全的，下次搜索会自动重建。
+索引是增量的：`(mtime, size)` 未变化的日志会跳过。在 DSH 关闭时删除 SQLite 文件是安全的，下次搜索会自动重建。
 
 ## 🧱 项目结构
 
@@ -124,7 +124,7 @@ npm test
 
 - 会话日志只在本地读取，来源为 `$DSH_HOME/sessions`。
 - 索引只保存在你的机器上。
-- 无网络请求、无遥测、无外部服务。
+- 无外部网络请求、无遥测、无外部服务。
 
 ## 🗺️ 已知限制
 

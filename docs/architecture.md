@@ -66,8 +66,8 @@ messages_fts USING fts5(lower_text, tokenize='trigram')
 - search state persisted in `panelStore`;
 - archive/role/fuzzy filters;
 - exact-turn navigation using `data-chat-turn` and `[data-conversation-scroll]`;
-- cross-session follow mode (`FOLLOW_KEY`, `ensureLensTab`) that reopens the tab when the selected session changes.
+- cross-session follow mode (`FOLLOW_KEY`, `ensureLensTab`) that reopens the tab when the selected session changes; closing the right sidebar or the tab clears `FOLLOW_KEY`.
 
 ## Read-only boundary
 
-The only writable path is `$DSH_HOME/cache/dsh-session-lens/index.sqlite3`. Session logs are opened read-only. No network requests are made by the plugin.
+The only writable path is `$DSH_HOME/cache/dsh-session-lens/index.sqlite3`. Session logs are opened read-only. No external network requests are made by the plugin.

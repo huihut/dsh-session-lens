@@ -282,7 +282,7 @@ window.__ModuleLoader__.load({
             }, label, value === 'all' && state.status === 'ok' ? h('span', { className: 'sl-chipn' }, String(state.result.total)) : null),
           ),
           h('span', { className: 'sl-sep' }),
-          ROLES.filter((r) => roleCounts.has(r) || role === r).map((r) =>
+          ROLES.map((r) =>
             h('button', {
               key: r,
               className: 'sl-chip' + (role === r ? ' sl-chip-on' : ''),
@@ -448,6 +448,12 @@ window.__ModuleLoader__.load({
 
     function apply(ctx) {
       injectStyle()
+
+      // 记录侧栏的展开状态。DSH 的右侧栏是每个会话一份布局；
+      // isExpanded() 没有事件订阅，因此用轻量轮询捕捉“用户手动收起”。
+      let sidebarExpanded = false
+      let lastSessionChangeAt = Date.now()
+      let lastOpenAttemptAt = 0
 
       const nav = {
         /** 面板一旦打开就记住“跟随会话”，下次切换会话时自动重开。 */
@@ -740,6 +746,7 @@ window.__ModuleLoader__.load({
         const step = () => {
           if (token !== followToken || !panelStore.follow) return
           if (ctx.sidebarRight.mounted.getSnapshot() !== sessionId) return
+          lastOpenAttemptAt = Date.now()
           try {
             if (typeof ctx.sidebarRight.openTabIn === 'function') {
               ctx.sidebarRight.openTabIn(sessionId, TAB_KIND, { revealIfOpened: true })
@@ -756,7 +763,20 @@ window.__ModuleLoader__.load({
       }
 
       ctx.effect(() => {
-        const sync = () => ensureLensTab(ctx.sidebarRight.mounted.getSnapshot())
+        // 首次挂载只记录当前会话，不自动重开：FOLLOW_KEY 可能来自上次
+        // 运行且当时侧栏已收起，启动时不应把侧栏重新弹开。
+        let primed = false
+        const sync = () => {
+          const sessionId = ctx.sidebarRight.mounted.getSnapshot()
+          if (!primed) {
+            if (sessionId === undefined) return
+            primed = true
+            lastSessionChangeAt = Date.now()
+            return
+          }
+          lastSessionChangeAt = Date.now()
+          ensureLensTab(sessionId)
+        }
         const stop = ctx.sidebarRight.mounted.subscribe(sync)
         sync()
         return () => {
@@ -765,6 +785,37 @@ window.__ModuleLoader__.load({
           if (followTimer !== null) clearTimeout(followTimer)
         }
       }, 'session-lens: follow across sessions')
+
+      // 用户手动收起右侧栏，也应关闭跨会话跟随；关闭标签页由
+      // registerCloseHandler 处理。轮询仅做轻量 isExpanded() 读状态。
+      ctx.effect(() => {
+        const timer = setInterval(() => {
+          let expanded = false
+          try {
+            expanded = ctx.sidebarRight.isExpanded()
+          } catch {
+            return
+          }
+          if (expanded) {
+            try {
+              if (ctx.sidebarRight.active()?.kind === TAB_KIND && !panelStore.follow) writeFollow(true)
+            } catch {
+              /* no mounted surface yet */
+            }
+            sidebarExpanded = true
+            return
+          }
+          if (!panelStore.follow) {
+            sidebarExpanded = false
+            return
+          }
+          if (sidebarExpanded && Date.now() - Math.max(lastSessionChangeAt, lastOpenAttemptAt) > 2000) {
+            writeFollow(false)
+            sidebarExpanded = false
+          }
+        }, 250)
+        return () => clearInterval(timer)
+      }, 'session-lens: follow close')
 
       // 用户主动关掉透镜时停止跟随；这不是会话切换造成的卸载。
       ctx.effect(() => {

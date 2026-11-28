@@ -31,10 +31,10 @@ Use the bundled DSH CLI if `dsh` is not on `PATH`:
 
 ## UX contract
 
-- Search defaults: user + assistant + title.
+- Search defaults: user + assistant; titles, reasoning, tool calls, and tool results are optional role filters.
 - Archive scope: `all`, `exclude`, `only`.
 - Double-clicking a hit opens the session at the matching turn; archived sessions are restored first.
-- Once the user opens the panel, switching sessions must keep the Session Lens tab available (see `FOLLOW_KEY` and `ensureLensTab` in `client/client.js`).
+- Once the user opens the panel manually, switching sessions must keep the Session Lens tab available (see `FOLLOW_KEY` and `ensureLensTab` in `client/client.js`).
 
 ## Release checklist
 

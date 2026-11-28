@@ -14,18 +14,18 @@ Session Lens takes a different path:
 
 - 🗂️ **All sessions** — archived and active; filter with `All / Active / Archived`
 - 🌍 **All workspaces** — reads `$DSH_HOME/sessions/**/session.v*.jsonl.zstd`
-- 💬 **User + assistant first** — optional reasoning, tool calls, tool results, and titles
+- 💬 **User messages + AI replies by default** — reasoning, tool calls, tool results, and titles are optional filters
 - 🈶 **CJK substrings** — FTS5 `trigram` for ≥3 characters; 1–2 characters fall back to `instr()` over the original text
 - 🧩 **Fuzzy mode** — windowed subsequence matching for typos and word-order differences
 - 🎯 **Exact navigation** — opens the session and scrolls to the matching turn/message; archived sessions are restored automatically
-- ⚡ **Incremental index** — reindexes only changed `(mtime, size)` logs; a manual rebuild is available
-- 📌 **Cross-session sidebar** — double-click a hit, switch to another conversation, the Session Lens panel stays open
+- ⚡ **Incremental index** — reindexes only changed `(mtime, size)` logs; a manual rebuild endpoint is available at `/session-lens/api/rebuild`
+- 📌 **Cross-session sidebar** — once you open Session Lens manually, switching conversations keeps it open; closing the right sidebar or the Session Lens tab stops following
 
 ## 🤖 Install with one sentence
 
-Send this to any agent with terminal access:
+Copy the installation instruction below and give it to any agent that can run terminal commands:
 
-> Please install the DSH plugin **Session Lens**: clone `https://github.com/huihut/dsh-session-lens.git` to `~/dsh-session-lens`, run `dsh plugin --profile desktop add ~/dsh-session-lens`, then tell me to restart DSH Desktop.
+> Please install **Session Lens** for my DSH setup: clone `https://github.com/huihut/dsh-session-lens.git` into `~/dsh-session-lens`, then run `dsh plugin --profile desktop add ~/dsh-session-lens`. When it's done, remind me to restart DSH Desktop.
 
 The agent should clone the repository, register the plugin, and ask you to restart DSH. After restart, open **会话透镜 / Session Lens** from the right sidebar or the conversation-header search button.
 
@@ -51,7 +51,7 @@ Restart DSH Desktop after installation.
 2. Type a query; results are grouped by session with workspace path, role, turn and snippet.
 3. Filter by **All / Active / Archived**, role, or toggle **Fuzzy**.
 4. Double-click a hit to open the session and scroll to that turn. Archived sessions are restored automatically.
-5. Switch conversations — the panel stays open because the plugin remembers your follow choice.
+5. Open Session Lens manually and it follows session switches; closing the right sidebar or the Session Lens tab stops following.
 
 Agents can also call the `session_lens_search` tool with `query`, `roles`, `archived`, `session`, `limit`, `context`, and `fuzzy`.
 
@@ -73,7 +73,7 @@ $DSH_HOME/sessions/**/session.v*.jsonl.zstd
   session_lens_search       ──►  agents
 ```
 
-The index is incremental: unchanged `(mtime, size)` logs are skipped. Deleting the SQLite file is safe; the next search rebuilds it.
+The index is incremental: unchanged `(mtime, size)` logs are skipped. Deleting the SQLite file while DSH is closed is safe; the next search rebuilds it.
 
 ## 🧱 Project structure
 
@@ -124,7 +124,7 @@ The test suite creates a temporary DSH home with two synthetic sessions and cove
 
 - Session logs are read locally from `$DSH_HOME/sessions`.
 - The index stays on your machine.
-- No network requests, telemetry, or external services.
+- No external network requests, telemetry, or external services.
 
 ## 🗺️ Known limitations
 

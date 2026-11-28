@@ -2,9 +2,9 @@
 
 ## English
 
-Send this message to any agent that has terminal access to your computer:
+Copy the installation instruction below and give it to any agent that can run terminal commands:
 
-> Please install the DSH plugin **Session Lens**: clone `https://github.com/huihut/dsh-session-lens.git` to `~/dsh-session-lens`, run `dsh plugin --profile desktop add ~/dsh-session-lens`, and remind me to restart DSH Desktop when it is done.
+> Please install **Session Lens** for my DSH setup: clone `https://github.com/huihut/dsh-session-lens.git` into `~/dsh-session-lens`, then run `dsh plugin --profile desktop add ~/dsh-session-lens`. When it's done, remind me to restart DSH Desktop.
 
 The agent should:
 
@@ -15,9 +15,9 @@ The agent should:
 
 ## 中文
 
-把下面这句话发给任意有终端权限的 Agent：
+复制下面的安装指令，交给任意可执行终端命令的 Agent：
 
-> 请帮我安装 DSH 插件「会话透镜」：把 `https://github.com/huihut/dsh-session-lens.git` 克隆到 `~/dsh-session-lens`，运行 `dsh plugin --profile desktop add ~/dsh-session-lens`，安装完成后提醒我重启 DSH Desktop。
+> 请帮我为 DSH 安装「会话透镜」插件：将 `https://github.com/huihut/dsh-session-lens.git` 克隆到 `~/dsh-session-lens`，然后执行 `dsh plugin --profile desktop add ~/dsh-session-lens`；安装完成后提醒我重启 DSH Desktop。
 
 Agent 应完成：
 

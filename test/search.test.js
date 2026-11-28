@@ -54,12 +54,14 @@ test('searches Chinese substrings across workspaces', async () => {
 })
 
 test('searches assistant replies and titles', async () => {
-  const assistant = await searchSessions({ query: '全文检索', limit: 20 })
+  const assistant = await searchSessions({ query: '全文检索', limit: 20, roles: ['助手'] })
   assert.equal(assistant.total, 1)
   assert.equal(assistant.results[0].role, '助手')
-  const title = await searchSessions({ query: '插件调研', limit: 20 })
+  const title = await searchSessions({ query: '插件调研', limit: 20, roles: ['标题'] })
   assert.equal(title.total, 1)
   assert.equal(title.results[0].role, '标题')
+  const defaults = await searchSessions({ query: '插件调研', limit: 20 })
+  assert.equal(defaults.total, 0)
 })
 
 test('filters by archive scope', async () => {
