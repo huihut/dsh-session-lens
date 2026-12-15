@@ -11,7 +11,6 @@ window.__ModuleLoader__.load({
     const API = '/session-lens/api/'
     const TAB_KIND = 'session-lens'
     const TAB_ID = 'dsh-session-lens'
-    const FOLLOW_KEY = 'dsh-session-lens.follow'
 
     const ROLES = ['用户', '助手', '思考', '工具调用', '工具结果', '标题']
     const ROLE_CLASS = {
@@ -126,25 +125,6 @@ window.__ModuleLoader__.load({
       active: 0,
       notice: '',
       cacheKey: null,
-      follow: readFollow(),
-    }
-
-    function readFollow() {
-      try {
-        return window.localStorage.getItem(FOLLOW_KEY) === '1'
-      } catch {
-        return false
-      }
-    }
-
-    function writeFollow(value) {
-      panelStore.follow = value
-      try {
-        if (value) window.localStorage.setItem(FOLLOW_KEY, '1')
-        else window.localStorage.removeItem(FOLLOW_KEY)
-      } catch {
-        /* 隐私模式等场景下只保留本次运行的记忆 */
-      }
     }
 
     function Panel({ t, nav }) {
@@ -175,7 +155,6 @@ window.__ModuleLoader__.load({
       }
 
       React.useEffect(() => {
-        nav.markOpen()
         if (inputRef.current !== null) inputRef.current.focus()
       }, [])
 
@@ -449,21 +428,9 @@ window.__ModuleLoader__.load({
     function apply(ctx) {
       injectStyle()
 
-      // 记录侧栏的展开状态。DSH 的右侧栏是每个会话一份布局；
-      // isExpanded() 没有事件订阅，因此用轻量轮询捕捉“用户手动收起”。
-      let sidebarExpanded = false
-      let lastSessionChangeAt = Date.now()
-      let lastOpenAttemptAt = 0
-
       const nav = {
-        /** 面板一旦打开就记住“跟随会话”，下次切换会话时自动重开。 */
-        markOpen() {
-          writeFollow(true)
-        },
-
-        /** 顶部入口：打开面板，并开启跨会话跟随。 */
+        /** 顶部入口：打开面板。 */
         openLens() {
-          writeFollow(true)
           ctx.sidebarRight.openTab(TAB_KIND, {})
         },
 
@@ -495,8 +462,6 @@ window.__ModuleLoader__.load({
             }
           }
           try {
-            // 双击命中代表用户正在使用透镜；切到新会话后也应继续显示侧栏。
-            writeFollow(true)
             ctx.uiWorkspace.openSession(hit.sessionId)
             // openSession 只负责替换主视图；必须等 store 里的 mainView 真正切到新会话，
             // 否则会误点上一个会话的“加载更早”/轮次导航。
@@ -730,103 +695,6 @@ window.__ModuleLoader__.load({
         },
       }
 
-      // ---- 跨会话跟随 ----------------------------------------------------
-      // DSH 的右侧栏布局是「每个会话一份」的。keepMounted 只保留旧会话的
-      // React body，不会替新会话创建 tab；所以这里监听当前会话变化，在
-      // 新会话的 side store 被 slot runtime adopt 后重开同一个 tab。
-      const lensTabExists = (sessionId) => ctx.sidebarRight.openTabs.getSnapshot()
-        .some((tab) => tab.sessionId === sessionId && tab.kind === TAB_KIND)
-      let followTimer = null
-      let followToken = 0
-
-      const ensureLensTab = (sessionId) => {
-        if (!panelStore.follow || sessionId === undefined) return
-        const token = ++followToken
-        let attempts = 0
-        const step = () => {
-          if (token !== followToken || !panelStore.follow) return
-          if (ctx.sidebarRight.mounted.getSnapshot() !== sessionId) return
-          lastOpenAttemptAt = Date.now()
-          try {
-            if (typeof ctx.sidebarRight.openTabIn === 'function') {
-              ctx.sidebarRight.openTabIn(sessionId, TAB_KIND, { revealIfOpened: true })
-            } else {
-              ctx.sidebarRight.openTab(TAB_KIND, {})
-            }
-          } catch (error) {
-            console.warn('session-lens: cross-session tab open failed', error)
-          }
-          attempts += 1
-          if (!lensTabExists(sessionId) && attempts < 30) followTimer = setTimeout(step, 200)
-        }
-        step()
-      }
-
-      ctx.effect(() => {
-        // 首次挂载只记录当前会话，不自动重开：FOLLOW_KEY 可能来自上次
-        // 运行且当时侧栏已收起，启动时不应把侧栏重新弹开。
-        let primed = false
-        const sync = () => {
-          const sessionId = ctx.sidebarRight.mounted.getSnapshot()
-          if (!primed) {
-            if (sessionId === undefined) return
-            primed = true
-            lastSessionChangeAt = Date.now()
-            return
-          }
-          lastSessionChangeAt = Date.now()
-          ensureLensTab(sessionId)
-        }
-        const stop = ctx.sidebarRight.mounted.subscribe(sync)
-        sync()
-        return () => {
-          followToken += 1
-          stop()
-          if (followTimer !== null) clearTimeout(followTimer)
-        }
-      }, 'session-lens: follow across sessions')
-
-      // 用户手动收起右侧栏，也应关闭跨会话跟随；关闭标签页由
-      // registerCloseHandler 处理。轮询仅做轻量 isExpanded() 读状态。
-      ctx.effect(() => {
-        const timer = setInterval(() => {
-          let expanded = false
-          try {
-            expanded = ctx.sidebarRight.isExpanded()
-          } catch {
-            return
-          }
-          if (expanded) {
-            try {
-              if (ctx.sidebarRight.active()?.kind === TAB_KIND && !panelStore.follow) writeFollow(true)
-            } catch {
-              /* no mounted surface yet */
-            }
-            sidebarExpanded = true
-            return
-          }
-          if (!panelStore.follow) {
-            sidebarExpanded = false
-            return
-          }
-          if (sidebarExpanded && Date.now() - Math.max(lastSessionChangeAt, lastOpenAttemptAt) > 2000) {
-            writeFollow(false)
-            sidebarExpanded = false
-          }
-        }, 250)
-        return () => clearInterval(timer)
-      }, 'session-lens: follow close')
-
-      // 用户主动关掉透镜时停止跟随；这不是会话切换造成的卸载。
-      ctx.effect(() => {
-        if (typeof ctx.sidebarRight.registerCloseHandler !== 'function') return () => {}
-        return ctx.sidebarRight.registerCloseHandler(TAB_KIND, () => {
-          writeFollow(false)
-          followToken += 1
-          if (followTimer !== null) clearTimeout(followTimer)
-        })
-      }, 'session-lens: remember close')
-
       ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'session-lens: dictionaries')
       const t = ctx.locale.bind(NS)
 
@@ -835,7 +703,6 @@ window.__ModuleLoader__.load({
           id: TAB_ID,
           kind: TAB_KIND,
           priority: 'extension',
-          keepMounted: true,
           title: () => t('title'),
         }),
         'session-lens: tab type',

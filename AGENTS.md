@@ -6,17 +6,11 @@ When a user sends the one-sentence request below, follow this playbook:
 
 > 阅读 AGENTS.md，为 DSH 安装「会话透镜」插件（仓库地址：https://github.com/huihut/dsh-session-lens.git）。
 
-1. Clone the repository to `~/dsh-session-lens`:
-   `git clone https://github.com/huihut/dsh-session-lens.git ~/dsh-session-lens`
-   (If the directory already exists, run `git -C ~/dsh-session-lens pull --ff-only` instead.)
-2. Check the DSH version with `dsh --version`. Session Lens requires DSH Desktop 0.3.x (`engines.dsh: ^0.3.0-rc.2`).
-3. Register the plugin for the desktop profile:
-   `dsh plugin --profile desktop add ~/dsh-session-lens`
-   If `dsh` is not on `PATH`, use the bundled CLI:
-   `"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add ~/dsh-session-lens`
-   If the user's profile is not `desktop`, use its profile name instead.
-4. A zero exit code means the plugin is registered. Tell the user to restart DSH Desktop. After restart, open the right sidebar → **会话透镜 / Session Lens**, or click the search icon in the conversation header.
-5. If the command fails, report the exact error and stop. Do not edit files under `~/.dsh` by hand.
+1. Clone the repository: `git clone https://github.com/huihut/dsh-session-lens.git` (if it exists, `git -C dsh-session-lens pull --ff-only`).
+2. Check `dsh --version`. Session Lens requires DSH Desktop 0.3.x (`engines.dsh: ^0.3.0-rc.2`).
+3. Register it for the desktop profile: `dsh plugin --profile desktop add dsh-session-lens` (pass the cloned folder's path). If `dsh` is not on `PATH`, use the CLI bundled with DSH Desktop: `resources/runtime/cli/bin/dsh` (Windows: `dsh.cmd`). Use the actual profile name if it is not `desktop`.
+4. A zero exit code means the plugin is registered. Tell the user to restart DSH Desktop, then open the right sidebar → **会话透镜 / Session Lens**, or the search icon in the conversation header.
+5. If the command fails, report the exact error and stop. Do not edit DSH profile files by hand.
 
 ## Project
 
@@ -25,17 +19,13 @@ When a user sends the one-sentence request below, follow this playbook:
 ## Commands
 
 ```bash
-npm test                 # unit tests for the search engine
+npm test
 node --check lib/index.js
 node --check client/client.js
-dsh plugin --profile desktop add /path/to/dsh-session-lens
+dsh plugin --profile desktop add <path-to-dsh-session-lens>
 ```
 
-Use the bundled DSH CLI if `dsh` is not on `PATH`:
-
-```bash
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" --version
-```
+If `dsh` is not on `PATH`, use the CLI bundled with DSH Desktop (`resources/runtime/cli/bin/dsh`; Windows: `dsh.cmd`).
 
 ## Architecture rules
 
@@ -43,8 +33,8 @@ Use the bundled DSH CLI if `dsh` is not on `PATH`:
 - `lib/indexer.js` owns the only writable state: `$DSH_HOME/cache/dsh-session-lens/index.sqlite3`.
 - `lib/query.js` must stay independent of HTTP and UI concerns.
 - `client/client.js` is a DSH UI plugin module. Use slots only; never append to `document.body`, use iframes, or replace the app root.
-- Use `--dsw-alias-*` design tokens in any new styles.
-- Keep `lib/search.js` as the public facade so existing imports and tests keep working.
+- Use `--dsw-alias-*` design tokens in new styles.
+- Keep `lib/search.js` as the public facade.
 - Every host resource registration must return a disposer through `ctx.effect`.
 
 ## UX contract
@@ -52,7 +42,6 @@ Use the bundled DSH CLI if `dsh` is not on `PATH`:
 - Search defaults: user + assistant; titles, reasoning, tool calls, and tool results are optional role filters.
 - Archive scope: `all`, `exclude`, `only`.
 - Double-clicking a hit opens the session at the matching turn; archived sessions are restored first.
-- Once the user opens the panel manually, switching sessions must keep the Session Lens tab available (see `FOLLOW_KEY` and `ensureLensTab` in `client/client.js`).
 
 ## Release checklist
 
@@ -67,4 +56,3 @@ Use the bundled DSH CLI if `dsh` is not on `PATH`:
 
 - DSH session logs are append-only, multi-frame zstd files.
 - DSH's built-in FTS5 `unicode61` tokenizer cannot search arbitrary CJK substrings; Session Lens uses `trigram` plus an `instr()` fallback for 1–2 characters.
-- `ctx.sidebarRight.openTabIn(sessionId, kind, options)` only works after that session's sidebar store is adopted; retry after `ctx.sidebarRight.mounted` changes.

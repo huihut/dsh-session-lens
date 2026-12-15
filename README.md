@@ -2,110 +2,54 @@
 
 [中文](README.zh.md) | English
 
-> **Full-text search for every DeepSeek Harness conversation** — archived and active, across all workspaces, including user messages and AI replies. Find it, jump to the exact turn, keep the panel open while you switch sessions.
+Full-text search for every DeepSeek Harness conversation — all workspaces, active and archived, user messages and AI replies. Jump straight to the matching turn.
 
 ![Session Lens in the DSH right sidebar](docs/screenshot-panel.jpg)
 
-## ✨ Why Session Lens
+## ✨ Features
 
-DSH's built-in `session-query-sqlite` uses FTS5 `unicode61`, which treats a run of Chinese text as one token. Searching `会话` will not find `这个会话搜索插件`. Most existing search plugins also either exclude archived sessions, cannot jump to the exact message, or rescan every log on every query.
-
-Session Lens takes a different path:
-
-- 🗂️ **All sessions** — archived and active; filter with `All / Active / Archived`
+- 🗂️ **All sessions** — archived and active, with All / Active / Archived filters
 - 🌍 **All workspaces** — reads `$DSH_HOME/sessions/**/session.v*.jsonl.zstd`
 - 💬 **User messages + AI replies by default** — reasoning, tool calls, tool results, and titles are optional filters
-- 🈶 **CJK substrings** — FTS5 `trigram` for ≥3 characters; 1–2 characters fall back to `instr()` over the original text
+- 🈶 **CJK substrings** — FTS5 `trigram` for ≥3 characters; 1–2 characters fall back to `instr()`
 - 🧩 **Fuzzy mode** — windowed subsequence matching for typos and word-order differences
-- 🎯 **Exact navigation** — opens the session and scrolls to the matching turn/message; archived sessions are restored automatically
-- ⚡ **Incremental index** — reindexes only changed `(mtime, size)` logs; a manual rebuild endpoint is available at `/session-lens/api/rebuild`
-- 📌 **Cross-session sidebar** — once you open Session Lens manually, switching conversations keeps it open; closing the right sidebar or the Session Lens tab stops following
+- 🎯 **Exact navigation** — opens the session and scrolls to the matching turn; archived sessions are restored automatically
+- ⚡ **Incremental index** — reindexes only changed `(mtime, size)` logs; manual rebuild at `/session-lens/api/rebuild`
 
 ## 🤖 Install with one sentence
 
-Give this sentence to any agent that can run terminal commands. The detailed steps are in this repository's `AGENTS.md`.
+Give this sentence to any agent that can run terminal commands:
 
 > Read `AGENTS.md` and install the Session Lens plugin for DSH (repository: https://github.com/huihut/dsh-session-lens.git).
 
-The sentence points the agent to `AGENTS.md`, which contains the complete installation steps and fallbacks. After installation, restart DSH Desktop and open **会话透镜 / Session Lens** from the right sidebar or the conversation-header search button.
+After installation, restart DSH Desktop and open **会话透镜 / Session Lens** from the right sidebar or the conversation-header search button.
 
 ### Manual install
 
+Works on macOS and Windows.
+
 ```bash
 git clone https://github.com/huihut/dsh-session-lens.git
-dsh plugin --profile desktop add ~/dsh-session-lens
+cd dsh-session-lens
+dsh plugin --profile desktop add .
 ```
 
-If `dsh` is not on your `PATH`, use the bundled CLI:
-
-```bash
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
-  plugin --profile desktop add ~/dsh-session-lens
-```
-
-Restart DSH Desktop after installation.
+If `dsh` is not on `PATH`, use the CLI bundled with DSH Desktop from its install directory: `resources/runtime/cli/bin/dsh` (Windows: `dsh.cmd`). Restart DSH Desktop after installation.
 
 ## 🖱️ Usage
 
 1. Open the right sidebar → **会话透镜 / Session Lens**, or click the search icon in a conversation header.
-2. Type a query; results are grouped by session with workspace path, role, turn and snippet.
+2. Type a query; results are grouped by session with workspace path, role, turn, and snippet.
 3. Filter by **All / Active / Archived**, role, or toggle **Fuzzy**.
 4. Double-click a hit to open the session and scroll to that turn. Archived sessions are restored automatically.
-5. Open Session Lens manually and it follows session switches; closing the right sidebar or the Session Lens tab stops following.
 
-Agents can also call the `session_lens_search` tool with `query`, `roles`, `archived`, `session`, `limit`, `context`, and `fuzzy`.
+Agents can call the `session_lens_search` tool with `query`, `roles`, `archived`, `session`, `limit`, `context`, and `fuzzy`.
 
 ## 🧠 How it works
 
-Session Lens builds its own persistent SQLite index under `$DSH_HOME/cache/dsh-session-lens/index.sqlite3`:
+Session Lens keeps a persistent SQLite index at `$DSH_HOME/cache/dsh-session-lens/index.sqlite3`, built from `$DSH_HOME/sessions/**/session.v*.jsonl.zstd`. The index is incremental: unchanged `(mtime, size)` logs are skipped. Deleting the index while DSH is closed is safe; the next search rebuilds it.
 
-```text
-$DSH_HOME/sessions/**/session.v*.jsonl.zstd
-        │
-        ▼
-  multi-frame zstd parser
-        │
-        ▼
-  messages / messages_fts (FTS5 trigram)
-        │
-        ▼
-  /session-lens/api/search  ──►  right-sidebar panel
-  session_lens_search       ──►  agents
-```
-
-The index is incremental: unchanged `(mtime, size)` logs are skipped. Deleting the SQLite file while DSH is closed is safe; the next search rebuilds it.
-
-## 🧱 Project structure
-
-```text
-dsh-session-lens/
-├── client/
-│   └── client.js          # React sidebar panel + exact-turn navigation
-├── lib/
-│   ├── config.js          # constants and DSH paths
-│   ├── session-parser.js  # multi-frame zstd parser + archive state
-│   ├── indexer.js         # SQLite schema, incremental indexing, status
-│   ├── query.js           # FTS5 + CJK + fuzzy search and ranking
-│   ├── params.js          # shared request parameter parsing
-│   ├── format.js          # model-tool output formatting
-│   ├── routes.js          # /session-lens/api/* routes
-│   ├── tool.js            # session_lens_search tool
-│   ├── search.js          # public facade for the search engine
-│   └── index.js           # host entry
-├── locale/{en,zh}.json
-├── docs/
-│   ├── architecture.md
-│   ├── install-with-agent.md
-│   └── screenshot-panel.jpg
-├── test/search.test.js + test/host.test.js
-├── .github/workflows/test.yml
-├── AGENTS.md
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── cordis.patch.yml
-├── icon.svg
-└── package.json
-```
+See `docs/architecture.md` for the module map, schema, and query flow.
 
 ## 🛠️ Development
 
@@ -113,12 +57,12 @@ dsh-session-lens/
 npm test
 ```
 
-The test suite creates a temporary DSH home with two synthetic sessions and covers incremental indexing, Chinese substring search, assistant replies, title hits, archive filtering, fuzzy matching, role filters, listing, and rebuild.
+The test suite covers incremental indexing, Chinese substrings, assistant replies, title hits, archive filters, fuzzy matching, role filters, listing, and rebuild.
 
 ## 📦 Compatibility
 
-- DSH Desktop `0.3.x`; developed and tested against `0.3.0-rc.2`
-- Node.js `>=22.5` (uses `node:sqlite` and `node:zlib` zstd support; DSH bundles Node 24)
+- DSH Desktop 0.3.x (tested against 0.3.0-rc.2)
+- Node.js ≥22.5 (uses `node:sqlite` and `node:zlib` zstd support)
 
 ## 🔒 Privacy
 
@@ -129,12 +73,12 @@ The test suite creates a temporary DSH home with two synthetic sessions and cove
 ## 🗺️ Known limitations
 
 - Exact navigation relies on DSH's internal `data-chat-turn` / `[data-conversation-scroll]` DOM contract; a future DSH UI change may require an update.
-- Fuzzy matching is intentionally conservative: it runs only when the exact/segmented query has no hits and the user enables it.
-- Indexing a large active session can take a moment on the first search; subsequent queries use the cached index.
+- Fuzzy matching runs only when exact search has no hits and the user enables it.
+- Indexing a large active session can take a moment on the first search; later queries use the cached index.
 
 ## 🤝 Contributing
 
-Issues and pull requests are welcome. Please keep the plugin read-only with respect to DSH session logs, and run `npm test` before opening a PR.
+Issues and pull requests are welcome. Keep the plugin read-only with respect to DSH session logs, and run `npm test` before opening a PR.
 
 ## 📄 License
 

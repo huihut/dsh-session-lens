@@ -8,11 +8,6 @@ English:
 
 > Read `AGENTS.md` and install the Session Lens plugin for DSH (repository: https://github.com/huihut/dsh-session-lens.git).
 
-The sentence tells the agent to read the repository's [`AGENTS.md`](../AGENTS.md), where the complete installation steps live.
+The sentence tells the agent to read the repository's [`AGENTS.md`](../AGENTS.md), which contains the complete installation steps.
 
-## Bundled CLI path
-
-```bash
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
-  plugin --profile desktop add ~/dsh-session-lens
-```
+If `dsh` is not on `PATH`, use the CLI bundled with DSH Desktop from its install directory: `resources/runtime/cli/bin/dsh` (Windows: `dsh.cmd`).

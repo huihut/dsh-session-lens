@@ -3,21 +3,15 @@
 `dsh-session-lens` is split into a host half and a browser half.
 
 ```text
-┌──────────────────────────────────────────────────────────────┐
-│ DSH Desktop                                                  │
-│                                                              │
-│  client/client.js                                            │
-│    right-sidebar panel ──fetch──► /session-lens/api/search   │
-│    exact-turn navigation                                     │
-│                                                              │
-│  lib/index.js (host entry)                                   │
-│    ├── lib/routes.js ──► lib/query.js                        │
-│    └── lib/tool.js   ──► lib/query.js                        │
-│                                                              │
-│  lib/query.js                                                │
-│    ├── lib/indexer.js ──► SQLite index                       │
-│    └── lib/session-parser.js ──► $DSH_HOME/sessions/**        │
-└──────────────────────────────────────────────────────────────┘
+client/client.js ──fetch──► /session-lens/api/search
+  right-sidebar panel
+  exact-turn navigation
+
+lib/index.js (host entry)
+  ├── lib/routes.js ──► lib/query.js
+  └── lib/tool.js   ──► lib/query.js
+                          ├── lib/indexer.js ──► SQLite index
+                          └── lib/session-parser.js ──► $DSH_HOME/sessions/**
 ```
 
 ## Host modules
@@ -28,6 +22,7 @@
 | `lib/session-parser.js` | Multi-frame zstd decoding, event parsing, title extraction, archive ids |
 | `lib/indexer.js` | SQLite schema, incremental indexing, status, rebuild |
 | `lib/query.js` | FTS5 trigram search, CJK fallback, fuzzy matching, ranking |
+| `lib/params.js`, `lib/format.js` | Request parameter parsing, model-tool output formatting |
 | `lib/routes.js` | Exact HTTP routes consumed by the panel |
 | `lib/tool.js` | `session_lens_search` model tool |
 | `lib/search.js` | Public facade re-exporting the engine API |
@@ -50,23 +45,14 @@ messages_fts USING fts5(lower_text, tokenize='trigram')
 ## Query flow
 
 1. `searchSessions` ensures the index is fresh (15 s cache for interactive use).
-2. Exact queries:
-   - ≥3 characters use FTS5 trigram phrase matching;
-   - 1–2 characters use `instr(lower_text, term)`.
-3. Multi-word queries use exact phrase first, then AND across terms.
-4. If no hits, the query is segmented at punctuation/Markdown boundaries and retried.
-5. If `fuzzy` is on and still no hits, candidate ids are narrowed by the first character and checked with windowed subsequence/edit-distance matching.
-6. Results are ranked by occurrence count plus a role boost (user > assistant > title).
+2. Exact queries: ≥3 characters use FTS5 trigram phrase matching; 1–2 characters use `instr(lower_text, term)`.
+3. Multi-word queries use exact phrase first, then AND across terms; if no hits, punctuation/Markdown segmentation retries.
+4. If `fuzzy` is on and still no hits, candidate ids are narrowed by the first character and checked with windowed subsequence/edit-distance matching.
+5. Results are ranked by occurrence count plus a role boost (user > assistant > title).
 
 ## Client modules
 
-`client/client.js` is a single DSH UI module because it is loaded by `window.__ModuleLoader__`. It provides:
-
-- the sidebar tab body and the conversation-header entry button;
-- search state persisted in `panelStore`;
-- archive/role/fuzzy filters;
-- exact-turn navigation using `data-chat-turn` and `[data-conversation-scroll]`;
-- cross-session follow mode (`FOLLOW_KEY`, `ensureLensTab`) that reopens the tab when the selected session changes; closing the right sidebar or the tab clears `FOLLOW_KEY`.
+`client/client.js` is a single DSH UI module loaded by `window.__ModuleLoader__`. It provides the sidebar tab body and conversation-header entry button, search state in `panelStore`, archive/role/fuzzy filters, and exact-turn navigation using `data-chat-turn` and `[data-conversation-scroll]`.
 
 ## Read-only boundary
 

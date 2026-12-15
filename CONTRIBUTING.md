@@ -5,7 +5,7 @@ Thanks for helping make Session Lens better.
 ## Development setup
 
 - Node.js >= 22.5 (Node 24 recommended)
-- DSH Desktop 0.2.x if you want to test the UI
+- DSH Desktop 0.3.x if you want to test the UI
 
 ```bash
 git clone https://github.com/huihut/dsh-session-lens.git
