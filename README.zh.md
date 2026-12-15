@@ -117,7 +117,7 @@ npm test
 
 ## 📦 兼容性
 
-- DSH Desktop `0.2.x`；开发与验证版本为 `0.2.3-alpha.2`
+- DSH Desktop `0.3.x`；开发与验证版本为 `0.3.0-rc.2`
 - Node.js `>=22.5`（使用 `node:sqlite` 与 `node:zlib` zstd；DSH 内置 Node 24）
 
 ## 🔒 隐私

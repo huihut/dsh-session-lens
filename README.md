@@ -117,7 +117,7 @@ The test suite creates a temporary DSH home with two synthetic sessions and cove
 
 ## 📦 Compatibility
 
-- DSH Desktop `0.2.x`; developed and tested against `0.2.3-alpha.2`
+- DSH Desktop `0.3.x`; developed and tested against `0.3.0-rc.2`
 - Node.js `>=22.5` (uses `node:sqlite` and `node:zlib` zstd support; DSH bundles Node 24)
 
 ## 🔒 Privacy

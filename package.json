@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-lens",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Cross-session full-text search for every DSH conversation — archived, active, all workspaces.",
   "type": "module",
   "main": "lib/index.js",
@@ -54,7 +54,7 @@
   },
   "engines": {
     "node": ">=22.5.0",
-    "dsh": "^0.2.3-alpha.2"
+    "dsh": "^0.3.0-rc.2"
   },
   "dsh": {
     "bundle": {

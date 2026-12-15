@@ -2,6 +2,10 @@
 
 All notable changes to Session Lens are documented here.
 
+## v0.2.1
+
+- 🩹 Restored compatibility with DSH Desktop 0.3.0-rc.2: updated `engines.dsh` to `^0.3.0-rc.2`.
+
 ## Unreleased
 
 - 📝 Clarified the default search scope: user messages and AI replies; titles, reasoning, and tool roles are optional filters.
