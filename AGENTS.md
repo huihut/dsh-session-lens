@@ -1,5 +1,23 @@
 # AGENTS.md
 
+## Agent install request
+
+When a user sends the one-sentence request below, follow this playbook:
+
+> 阅读 AGENTS.md，为 DSH 安装「会话透镜」插件（仓库地址：https://github.com/huihut/dsh-session-lens.git）。
+
+1. Clone the repository to `~/dsh-session-lens`:
+   `git clone https://github.com/huihut/dsh-session-lens.git ~/dsh-session-lens`
+   (If the directory already exists, run `git -C ~/dsh-session-lens pull --ff-only` instead.)
+2. Check the DSH version with `dsh --version`. Session Lens requires DSH Desktop 0.3.x (`engines.dsh: ^0.3.0-rc.2`).
+3. Register the plugin for the desktop profile:
+   `dsh plugin --profile desktop add ~/dsh-session-lens`
+   If `dsh` is not on `PATH`, use the bundled CLI:
+   `"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add ~/dsh-session-lens`
+   If the user's profile is not `desktop`, use its profile name instead.
+4. A zero exit code means the plugin is registered. Tell the user to restart DSH Desktop. After restart, open the right sidebar → **会话透镜 / Session Lens**, or click the search icon in the conversation header.
+5. If the command fails, report the exact error and stop. Do not edit files under `~/.dsh` by hand.
+
 ## Project
 
 `dsh-session-lens` is a read-only DeepSeek Harness plugin that indexes and searches DSH session logs. The shipped artifact is a DSH bundle, not a standalone web app.

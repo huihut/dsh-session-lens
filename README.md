@@ -23,11 +23,11 @@ Session Lens takes a different path:
 
 ## 🤖 Install with one sentence
 
-Copy the installation instruction below and give it to any agent that can run terminal commands:
+Give this sentence to any agent that can run terminal commands. The detailed steps are in this repository's `AGENTS.md`.
 
-> Please install **Session Lens** for my DSH setup: clone `https://github.com/huihut/dsh-session-lens.git` into `~/dsh-session-lens`, then run `dsh plugin --profile desktop add ~/dsh-session-lens`. When it's done, remind me to restart DSH Desktop.
+> Read `AGENTS.md` and install the Session Lens plugin for DSH (repository: https://github.com/huihut/dsh-session-lens.git).
 
-The agent should clone the repository, register the plugin, and ask you to restart DSH. After restart, open **会话透镜 / Session Lens** from the right sidebar or the conversation-header search button.
+The sentence points the agent to `AGENTS.md`, which contains the complete installation steps and fallbacks. After installation, restart DSH Desktop and open **会话透镜 / Session Lens** from the right sidebar or the conversation-header search button.
 
 ### Manual install
 

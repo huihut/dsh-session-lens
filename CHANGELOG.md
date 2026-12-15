@@ -8,6 +8,7 @@ All notable changes to Session Lens are documented here.
 
 ## Unreleased
 
+- ✍️ Shortened the one-sentence agent install prompt; detailed steps moved to `AGENTS.md`.
 - 📝 Clarified the default search scope: user messages and AI replies; titles, reasoning, and tool roles are optional filters.
 - 🎛️ Made all role filters visible so reasoning, tool calls, and tool results can be selected directly.
 - 🔁 Cross-session follow now stops when the right sidebar or the Session Lens tab is closed, while a manually opened panel keeps following session switches.

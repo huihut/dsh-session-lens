@@ -23,11 +23,11 @@ DSH 自带的 `session-query-sqlite` 使用 FTS5 `unicode61` 分词，连续中�
 
 ## 🤖 一句话让 Agent 安装
 
-复制下面的安装指令，交给任意可执行终端命令的 Agent：
+把下面这句话交给任意可执行终端命令的 Agent。详细步骤写在仓库的 `AGENTS.md` 里。
 
-> 请帮我为 DSH 安装「会话透镜」插件：将 `https://github.com/huihut/dsh-session-lens.git` 克隆到 `~/dsh-session-lens`，然后执行 `dsh plugin --profile desktop add ~/dsh-session-lens`；安装完成后提醒我重启 DSH Desktop。
+> 阅读 AGENTS.md，为 DSH 安装「会话透镜」插件（仓库地址：https://github.com/huihut/dsh-session-lens.git）。
 
-Agent 会完成克隆与插件注册；重启 DSH Desktop 后生效。之后从右侧栏打开「会话透镜」，或点会话标题栏的搜索按钮。
+这句话会引导 Agent 读取仓库里的 `AGENTS.md`，其中有完整的安装步骤和备用方案。安装完成后重启 DSH Desktop，再从右侧栏或会话标题栏的搜索按钮打开「会话透镜」。
 
 ### 手动安装
 
