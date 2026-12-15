@@ -1,6 +1,18 @@
+# Dependencies and package-manager scratch
 node_modules/
 .npm-cache/
+.pnpm-store/
+
+# Local build and test artifacts (publish tarballs as GitHub Release assets, not source)
 *.tgz
-.DS_Store
 coverage/
+.nyc_output/
 *.log
+
+# Environment and OS/editor noise
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
